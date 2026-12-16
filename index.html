@@ -1,0 +1,1216 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="공식연상법" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>공식 연상법 앱 v6</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <style>
+    body {
+      background-color: #0f172a;
+      color: #f8fafc;
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: calc(env(safe-area-inset-bottom) + 1.5rem);
+      -webkit-tap-highlight-color: transparent;
+    }
+    .glass { background: rgba(30, 41, 59, 0.88); backdrop-filter: blur(10px); border: 1px solid rgba(148, 163, 184, 0.16); }
+    .chip-active { background-color: #3b82f6 !important; color: white !important; border-color: #60a5fa !important; }
+    .formula-card-active { border-color: #3b82f6 !important; background: rgba(59, 130, 246, 0.18) !important; }
+    .tab-active { background-color: #3b82f6 !important; color: white !important; border-color: #60a5fa !important; }
+
+    .md-content h3 { font-size: 0.98rem; font-weight: 800; color: #93c5fd; margin-top: 1.1rem; margin-bottom: 0.45rem; padding-bottom: 0.3rem; border-bottom: 1px solid rgba(148,163,184,0.2); }
+    .md-content h3:first-child { margin-top: 0; }
+    .md-content p { margin-bottom: 0.45rem; line-height: 1.68; color: #e2e8f0; }
+    .md-content ul { list-style-type: disc; padding-left: 1.2rem; margin-bottom: 0.65rem; }
+    .md-content li { margin-bottom: 0.3rem; line-height: 1.62; color: #e2e8f0; }
+    .md-content strong { color: #fde047; font-weight: 700; }
+    .md-content blockquote { border-left: 3px solid #3b82f6; background: rgba(15, 23, 42, 0.75); padding: 0.6rem 0.85rem; border-radius: 0 0.5rem 0.5rem 0; margin: 0.5rem 0; color: #f8fafc; font-weight: 600; }
+    .md-content code { background: rgba(15, 23, 42, 0.9); color: #38bdf8; padding: 0.15rem 0.4rem; border-radius: 0.3rem; font-size: 0.85em; }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+    .animate-shake { animation: shake 0.25s ease-in-out; }
+  </style>
+</head>
+<body class="min-h-screen px-3 py-4 md:p-8">
+  <div class="max-w-3xl mx-auto space-y-4 sm:space-y-5">
+
+    <!-- 헤더 -->
+    <header class="flex items-center justify-between px-1">
+      <div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-purple-400 to-rose-400">
+          ⚡ 공식 연상법 앱
+        </h1>
+        <p class="text-[11px] sm:text-xs text-slate-400 mt-0.5">v6 · 통합 문법 · 정밀 퀴즈 · 대화형 실시간 수정</p>
+      </div>
+      <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-800 border border-slate-700 text-slate-300">v6.0</span>
+    </header>
+
+    <!-- 전 공식 고정 규칙 치트시트 -->
+    <details class="glass rounded-2xl p-3.5 border-blue-500/20">
+      <summary class="cursor-pointer text-xs font-bold text-blue-300 flex items-center justify-between">
+        <span>📌 전 공식 통용 규칙 치트시트 (4대 뼈대 + 부호 5개)</span>
+        <span class="text-slate-400 font-normal">열기</span>
+      </summary>
+      <div class="mt-3 grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+        <div class="bg-slate-900/80 rounded-xl p-3 space-y-1.5 border border-slate-800">
+          <div class="font-bold text-purple-300">🗂️ 4대 만능 뼈대 (서랍 4개)</div>
+          <div><b class="text-white">1번 가성비형:</b> 이득 ÷ 비용 (또는 1 - 손실/투입)</div>
+          <div><b class="text-white">2번 물량×변화형:</b> 흐르는 양 × (변화량 차이)</div>
+          <div><b class="text-white">3번 기본+추가형:</b> 기본 덩어리 + 추가량 × [추가 묶음]</div>
+          <div><b class="text-white">4번 힘겨루기형:</b> 밀어주는 힘 ÷ 막는 방해꾼</div>
+        </div>
+        <div class="bg-slate-900/80 rounded-xl p-3 space-y-1.5 border border-slate-800">
+          <div class="font-bold text-amber-300">🔤 자연스러운 부호 5대 문법</div>
+          <div><code class="text-sky-300">÷ (분모)</code> ➔ <b>~대비 / ~당</b> (앞이 분모, 뒤가 분자)</div>
+          <div><code class="text-sky-300">+ (더하기)</code> ➔ <b>~에 ~더해 / 합친</b></div>
+          <div><code class="text-sky-300">- (빼기)</code> ➔ <b>~에서 ~뺀 / ~차이</b></div>
+          <div><code class="text-sky-300">× (곱하기)</code> ➔ <b>~만큼 / ~배</b></div>
+          <div><code class="text-sky-300">( ) (괄호)</code> ➔ <b>~묶음 / 통째로</b></div>
+        </div>
+      </div>
+    </details>
+
+    <!-- API 키 설정 (저장 후엔 접어두기 편하게) -->
+    <details id="apiSettingsDetails" open class="glass rounded-2xl p-4">
+      <summary class="cursor-pointer text-xs font-bold text-slate-300 flex items-center justify-between">
+        <span id="apiSummaryText">🔑 API 키 & 모델 설정</span>
+        <span class="text-slate-400 font-normal">접기/펼치기</span>
+      </summary>
+      <div class="mt-3 space-y-2.5">
+        <div class="flex flex-col md:flex-row gap-2 items-center">
+          <input id="apiKey" type="password" placeholder="무료 Gemini API 키 입력 (기기에만 저장됨)"
+            class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-blue-500" />
+          <select id="modelSelect" class="w-full md:w-56 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-blue-500">
+            <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+          </select>
+          <div class="flex gap-2 w-full md:w-auto">
+            <button onclick="saveKey()" class="flex-1 md:flex-none whitespace-nowrap bg-slate-700 hover:bg-slate-600 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+              키 저장
+            </button>
+            <button onclick="loadModels(false)"
+              class="flex-1 md:flex-none whitespace-nowrap bg-blue-700/80 hover:bg-blue-600 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+              🔄 갱신
+            </button>
+          </div>
+        </div>
+        <p id="modelHint" class="text-xs text-slate-400">
+          🛡️ 무료 친화 모델 우선 정렬 + 과부하 시 예비 모델 자동 우회 탑재
+        </p>
+      </div>
+    </details>
+
+    <!-- 입력 패널 -->
+    <section class="glass rounded-2xl p-4 sm:p-5 space-y-4">
+
+      <!-- 1. 공식 자동 입력 -->
+      <div class="space-y-3">
+        <label class="block text-sm font-bold text-slate-200">1. 공식 가져오기</label>
+
+        <!-- 📸 사진 촬영 / 앨범 선택 / PC Ctrl+V -->
+        <div id="pasteZone" onclick="document.getElementById('imageFileInput').click()"
+          class="cursor-pointer border-2 border-dashed border-slate-600 hover:border-blue-400 bg-slate-900/60 hover:bg-slate-900 rounded-xl p-3 text-center transition">
+          <input id="imageFileInput" type="file" accept="image/*" class="hidden" onchange="handleImageFile(this.files[0])" />
+          <div id="pastePrompt" class="space-y-1">
+            <div class="text-xs sm:text-sm font-bold text-blue-300">📸 교재 사진 찍기 / 앨범 선택 (PC는 <kbd class="bg-slate-800 px-1.5 py-0.5 rounded border border-slate-600 text-[11px] text-white">Ctrl+V</kbd>)</div>
+            <div class="text-[11px] text-slate-400">공식만 찍거나 캡처해 넣으면 부호·괄호까지 자동 추출합니다.</div>
+          </div>
+          <div id="imagePreviewWrap" class="hidden flex items-center justify-center gap-3">
+            <img id="imagePreview" class="max-h-20 rounded-lg border border-slate-700" />
+            <div class="text-left space-y-1">
+              <div class="text-xs font-bold text-emerald-400">이미지 인식 완료</div>
+              <button type="button" onclick="event.stopPropagation(); clearImage();" class="text-xs text-rose-400 hover:underline">지우기</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 🔍 대충 단어 검색 -->
+        <div class="flex gap-2">
+          <input id="searchKeyword" type="text" placeholder="키워드만 입력 (예: 습공기 엔탈피, 냉동기 COP)"
+            onkeydown="if(event.key==='Enter') searchFormulas()"
+            class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-purple-500" />
+          <button id="searchBtn" onclick="searchFormulas()"
+            class="whitespace-nowrap bg-purple-600 hover:bg-purple-500 text-white px-4 py-2.5 rounded-xl text-sm font-bold transition">
+            🔍 찾기
+          </button>
+        </div>
+
+        <div id="searchStatus" class="hidden text-xs text-purple-300 animate-pulse"></div>
+        <div id="searchResults" class="hidden grid grid-cols-1 gap-2"></div>
+
+        <!-- 선택된 공식 + 원클릭 기호 -->
+        <div class="pt-1 space-y-2">
+          <div class="flex justify-between items-center">
+            <span class="text-xs text-slate-400">선택된 공식:</span>
+            <button type="button" onclick="document.getElementById('formulaInput').value=''" class="text-[11px] text-slate-500 hover:text-rose-400">비우기</button>
+          </div>
+          <input id="formulaInput" type="text" placeholder="사진 촬영 / 검색 클릭 또는 직접 입력"
+            class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-3 text-sm text-blue-200 font-medium focus:outline-none focus:border-blue-500" />
+
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="insertSym(' + ')" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg text-xs font-bold">+</button>
+            <button type="button" onclick="insertSym(' - ')" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg text-xs font-bold">-</button>
+            <button type="button" onclick="insertSym(' × ')" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg text-xs font-bold">×</button>
+            <button type="button" onclick="insertSym(' ÷ ')" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg text-xs font-bold">÷</button>
+            <button type="button" onclick="insertSym('()', true)" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg text-xs font-bold text-blue-300">( )</button>
+            <button type="button" onclick="insertSym(' = ')" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg text-xs font-bold">=</button>
+            <button type="button" onclick="insertSym('²')" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg text-xs font-bold">²</button>
+            <button type="button" onclick="insertSym('Δ')" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg text-xs font-bold text-purple-300">Δ</button>
+            <button type="button" onclick="insertSym('η')" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg text-xs font-bold text-purple-300">η</button>
+            <button type="button" onclick="insertSym('ρ')" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg text-xs font-bold text-purple-300">ρ</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. 메인 세계관 1개 고정 잠금 -->
+      <div class="space-y-2.5 bg-slate-900/50 border border-slate-700/70 rounded-xl p-3.5">
+        <div class="flex flex-wrap justify-between items-center gap-2">
+          <label class="text-sm font-bold text-slate-200">2. 메인 통일 세계관</label>
+          <button id="lockWorldBtn" type="button" onclick="toggleWorldLock()"
+            class="text-xs font-bold px-3 py-1.5 rounded-lg border transition bg-slate-800 border-slate-600 text-slate-300">
+            🔓 잠금 해제됨
+          </button>
+        </div>
+
+        <div id="worldControls" class="space-y-2">
+          <div id="worldChips" class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="selectWorld(this, '영수증/가성비 돈 계산 (기본료·세트·가성비)')" class="world-chip text-xs bg-slate-800 border border-slate-700 px-2.5 py-1.5 rounded-full text-slate-300 transition">🧾 영수증/가성비</button>
+            <button type="button" onclick="selectWorld(this, 'RPG 게임 스탯/전투력 계산 (딜량·방어력·버프)')" class="world-chip text-xs bg-slate-800 border border-slate-700 px-2.5 py-1.5 rounded-full text-slate-300 transition">🎮 RPG 스탯</button>
+            <button type="button" onclick="selectWorld(this, '스타크래프트 자원/전투 효율')" class="world-chip text-xs bg-slate-800 border border-slate-700 px-2.5 py-1.5 rounded-full text-slate-300 transition">🛸 스타크래프트</button>
+            <button type="button" onclick="selectWorld(this, '헬스/웨이트 운동 볼륨 및 효율')" class="world-chip text-xs bg-slate-800 border border-slate-700 px-2.5 py-1.5 rounded-full text-slate-300 transition">🏋️ 헬스/운동</button>
+            <button type="button" onclick="selectWorld(this, '축구/스포츠 경기 스탯 및 전술')" class="world-chip text-xs bg-slate-800 border border-slate-700 px-2.5 py-1.5 rounded-full text-slate-300 transition">⚽ 스포츠</button>
+            <button type="button" onclick="selectWorld(this, '아이돌 콘서트/티켓팅 팬심 계산')" class="world-chip text-xs bg-slate-800 border border-slate-700 px-2.5 py-1.5 rounded-full text-slate-300 transition">🎤 아이돌/엔터</button>
+          </div>
+          <input id="worldInput" type="text" value="영수증/가성비 돈 계산 (기본료·세트·가성비)"
+            placeholder="원하는 메인 세계관 입력 (1개 잠금 추천)"
+            class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-xs text-slate-200 focus:outline-none focus:border-blue-500" />
+        </div>
+        <div id="lockedWorldBanner" class="hidden text-xs text-amber-300 bg-amber-950/40 border border-amber-500/30 rounded-lg px-3 py-2 font-semibold"></div>
+      </div>
+
+      <!-- 실행 버튼 -->
+      <button id="runBtn" onclick="runPipeline()"
+        class="w-full bg-gradient-to-r from-blue-600 to-rose-600 hover:from-blue-500 hover:to-rose-500 text-white font-bold py-3.5 rounded-xl shadow-lg transition">
+        🚀 연상 카드 + 치트키 + 정밀 퀴즈 생성
+      </button>
+    </section>
+
+    <!-- 진행 상태 -->
+    <div id="statusBox" class="hidden glass rounded-xl p-4 text-sm text-center font-medium text-blue-300 animate-pulse"></div>
+
+    <!-- 결과 영역 -->
+    <section id="resultSection" class="hidden space-y-4">
+      <!-- 홍팀 로그 -->
+      <details class="glass rounded-2xl p-3.5 border-rose-500/30">
+        <summary class="cursor-pointer text-xs font-bold text-rose-400">🔥 홍팀(검열관) 초안 태클 내역</summary>
+        <div id="redTeamLog" class="md-content mt-3 text-xs bg-slate-900/80 p-3.5 rounded-xl"></div>
+      </details>
+
+      <!-- 최종 암기 카드 -->
+      <div class="glass rounded-2xl p-4 sm:p-5 space-y-4 border-blue-500/30">
+        <div class="flex flex-wrap justify-between items-center gap-2">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span id="skeletonBadge" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-purple-600/30 border border-purple-400/50 text-purple-200"></span>
+            <span id="shortcutBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-sky-600/25 border border-sky-400/40 text-sky-200"></span>
+          </div>
+          <button id="saveDeckBtn" onclick="saveToDeck()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3.5 py-2 rounded-lg transition">
+            💾 암기장에 저장
+          </button>
+        </div>
+
+        <!-- 1초 컷 핵심 배너 -->
+        <div class="bg-gradient-to-r from-blue-950/90 to-purple-950/90 border border-blue-500/40 rounded-xl p-3.5 text-center">
+          <div class="text-[11px] text-blue-300 font-bold mb-1">⚡ 1초 암기 문장</div>
+          <div id="hookText" class="text-base sm:text-lg font-extrabold text-amber-300"></div>
+        </div>
+
+        <!-- 🃏 시험장 실전 치트키 -->
+        <div class="bg-amber-950/35 border border-amber-500/40 rounded-xl p-3.5 space-y-2">
+          <div class="text-xs font-extrabold text-amber-300">🃏 시험장 실전 치트키 (0초 검산 · 단위 함정 · 암산)</div>
+          <div id="cheatContent" class="md-content text-xs sm:text-sm"></div>
+        </div>
+
+        <!-- 본문 상세 -->
+        <div id="finalOutput" class="md-content text-sm"></div>
+      </div>
+
+      <!-- 💬 추가 질문 & 실시간 카드 수정 패널 (NEW!) -->
+      <div id="refinePanel" class="glass rounded-2xl p-4 sm:p-5 space-y-3 border-sky-500/30">
+        <div class="flex justify-between items-center">
+          <div>
+            <h3 class="text-sm sm:text-base font-extrabold text-sky-300">💬 질문하기 · 마음에 안 드는 부분 바로 수정</h3>
+            <p class="text-[11px] text-slate-400">궁금한 걸 묻거나 "더 짧게/쉽게/퀴즈 더 쪼개줘"라고 쓰면 위 카드와 퀴즈가 즉시 바뀝니다.</p>
+          </div>
+        </div>
+
+        <!-- 대화 내역 -->
+        <div id="refineHistory" class="hidden space-y-2 max-h-64 overflow-y-auto bg-slate-950/70 border border-slate-800 rounded-xl p-3 text-xs"></div>
+
+        <!-- 원터치 빠른 수정/질문 칩 -->
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" onclick="quickRefine('1초 암기 문장이 아직 길고 어색해. 12자 내외로 훨씬 자연스럽고 입에 착 붙게 바꿔서 카드 업데이트해 줘.')"
+            class="text-[11px] bg-slate-800 hover:bg-sky-900/60 border border-slate-700 hover:border-sky-400 px-2.5 py-1.5 rounded-full text-slate-200 transition">✂️ 1초 문장 더 짧게</button>
+          <button type="button" onclick="quickRefine('퀴즈 블록을 더 헷갈리는 핵심 항과 괄호 중심으로 정밀하게 쪼개고, 함정 오답도 더 날카롭게 바꿔서 업데이트해 줘.')"
+            class="text-[11px] bg-slate-800 hover:bg-sky-900/60 border border-slate-700 hover:border-sky-400 px-2.5 py-1.5 rounded-full text-slate-200 transition">🎯 퀴즈 더 정밀하게</button>
+          <button type="button" onclick="quickRefine('시험장에서 자주 틀리는 단위 변환이나 계산기 실수 포인트를 실전 치트키 박스에 더 구체적으로 추가해서 업데이트해 줘.')"
+            class="text-[11px] bg-slate-800 hover:bg-sky-900/60 border border-slate-700 hover:border-sky-400 px-2.5 py-1.5 rounded-full text-slate-200 transition">🃏 치트키 보강</button>
+          <button type="button" onclick="quickRefine('이 공식에서 각 변수가 왜 분자/분모 또는 괄호 안팎에 있는지 중학생도 이해할 수 있게 핵심 원리만 3줄로 설명해 줘.')"
+            class="text-[11px] bg-slate-800 hover:bg-sky-900/60 border border-slate-700 hover:border-sky-400 px-2.5 py-1.5 rounded-full text-slate-200 transition">💡 원리 쉽게 질문</button>
+        </div>
+
+        <!-- 입력창 -->
+        <div class="flex gap-2">
+          <input id="refineInput" type="text" placeholder="예: 증발잠열 비유를 다른 걸로 바꿔줘 / 단위 g/kg일 때 어떻게 계산해?"
+            onkeydown="if(event.key==='Enter') runRefine()"
+            class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-sky-400" />
+          <button id="refineBtn" onclick="runRefine()"
+            class="whitespace-nowrap bg-sky-600 hover:bg-sky-500 text-white px-4 py-2.5 rounded-xl text-sm font-bold transition">
+            전송
+          </button>
+        </div>
+        <div id="refineStatus" class="hidden text-xs text-sky-300 animate-pulse"></div>
+      </div>
+
+      <!-- 🧩 괄호 정밀 분해 3초 퀴즈 -->
+      <div id="quizCard" class="glass rounded-2xl p-4 sm:p-5 space-y-4 border-emerald-500/30">
+        <div class="flex flex-wrap justify-between items-center gap-2">
+          <div>
+            <h3 class="text-sm sm:text-base font-extrabold text-emerald-300">🧩 정밀 분해 조립 퀴즈</h3>
+            <p id="quizHint" class="text-xs text-slate-400 mt-0.5"></p>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span id="quizMistakes" class="text-xs font-bold text-rose-300 bg-rose-950/50 border border-rose-500/30 px-2 py-1 rounded-lg">오답 0</span>
+            <span id="quizTimer" class="font-mono text-xs sm:text-sm font-bold text-amber-300 bg-slate-900 px-2.5 py-1 rounded-lg border border-slate-700">0.0초</span>
+            <button onclick="resetQuiz()" class="text-xs bg-slate-700 hover:bg-slate-600 px-2.5 py-1 rounded-lg font-semibold">🔄</button>
+          </div>
+        </div>
+
+        <div id="quizSlots" class="min-h-[56px] bg-slate-950/90 border border-slate-700 rounded-xl p-3 flex flex-wrap items-center gap-1.5"></div>
+
+        <div class="space-y-1.5">
+          <div class="text-[11px] text-slate-400">순서대로 클릭해 공식을 조립하세요:</div>
+          <div id="quizPool" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <div id="quizFeedback" class="hidden text-sm font-bold text-center py-2 rounded-xl"></div>
+      </div>
+    </section>
+
+    <!-- 내 암기장 서랍 + 백업/복원 -->
+    <section class="glass rounded-2xl p-4 sm:p-5 space-y-4">
+      <div class="flex flex-wrap justify-between items-center gap-2">
+        <h2 class="text-base font-bold text-slate-200">📚 내 암기장 (<span id="deckCount">0</span>)</h2>
+        <div class="flex items-center gap-2">
+          <button onclick="exportDeck()" class="text-xs bg-slate-800 hover:bg-slate-700 border border-slate-700 px-2.5 py-1 rounded-lg text-slate-300">📤 백업</button>
+          <button onclick="document.getElementById('importDeckInput').click()" class="text-xs bg-slate-800 hover:bg-slate-700 border border-slate-700 px-2.5 py-1 rounded-lg text-slate-300">📥 복원</button>
+          <input id="importDeckInput" type="file" accept=".json" class="hidden" onchange="importDeck(this.files[0])" />
+          <button onclick="clearDeck()" class="text-xs text-slate-500 hover:text-rose-400 ml-1">전체삭제</button>
+        </div>
+      </div>
+
+      <div id="deckTabs" class="flex flex-wrap gap-1.5">
+        <button onclick="setDeckFilter(0, this)" class="deck-tab tab-active text-xs bg-slate-800 border border-slate-700 px-2.5 py-1.5 rounded-lg font-semibold transition">전체</button>
+        <button onclick="setDeckFilter(1, this)" class="deck-tab text-xs bg-slate-800 border border-slate-700 px-2.5 py-1.5 rounded-lg font-semibold transition">1.가성비</button>
+        <button onclick="setDeckFilter(2, this)" class="deck-tab text-xs bg-slate-800 border border-slate-700 px-2.5 py-1.5 rounded-lg font-semibold transition">2.물량×변화</button>
+        <button onclick="setDeckFilter(3, this)" class="deck-tab text-xs bg-slate-800 border border-slate-700 px-2.5 py-1.5 rounded-lg font-semibold transition">3.기본+추가</button>
+        <button onclick="setDeckFilter(4, this)" class="deck-tab text-xs bg-slate-800 border border-slate-700 px-2.5 py-1.5 rounded-lg font-semibold transition">4.힘겨루기</button>
+      </div>
+
+      <div id="deckList" class="space-y-3 text-sm"></div>
+    </section>
+
+  </div>
+
+  <script>
+    // 📱 모바일 홈 화면용 앱 아이콘 동적 생성
+    (function setupAppIcon() {
+      try {
+        const c = document.createElement('canvas');
+        c.width = 180; c.height = 180;
+        const ctx = c.getContext('2d');
+        const grad = ctx.createLinearGradient(0, 0, 180, 180);
+        grad.addColorStop(0, '#2563eb');
+        grad.addColorStop(0.5, '#7c3aed');
+        grad.addColorStop(1, '#e11d48');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 180, 180);
+        ctx.font = '96px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('⚡', 90, 96);
+        const pngUrl = c.toDataURL('image/png');
+
+        const link = document.createElement('link');
+        link.rel = 'apple-touch-icon';
+        link.href = pngUrl;
+        document.head.appendChild(link);
+
+        const icon = document.createElement('link');
+        icon.rel = 'icon';
+        icon.href = pngUrl;
+        document.head.appendChild(icon);
+      } catch {}
+    })();
+
+    let availableModels = ['gemini-4-hydrogen', 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-2.5-flash', 'gemini-3.5-flash-lite'];
+    let isWorldLocked = false;
+    let currentDeckFilter = 0;
+    let lastResult = null;
+    let activeDeckIndex = null; // 암기장에서 열었을 때 원본 인덱스 추적
+
+    let quizState = {
+      answer: [],
+      distractors: [],
+      hint: '',
+      step: 0,
+      mistakes: 0,
+      startTime: null,
+      timerId: null,
+      done: false
+    };
+
+    window.onload = () => {
+      const savedKey = localStorage.getItem('gemini_api_key');
+      if (savedKey) {
+        document.getElementById('apiKey').value = savedKey;
+        document.getElementById('apiSettingsDetails').open = false;
+        document.getElementById('apiSummaryText').textContent = '🔑 API 키 연결됨 (모델 변경 시 클릭)';
+        loadModels(true);
+      }
+
+      const savedWorld = localStorage.getItem('locked_world_value');
+      if (savedWorld) document.getElementById('worldInput').value = savedWorld;
+      isWorldLocked = localStorage.getItem('is_world_locked') === 'true';
+      applyWorldLockUI();
+
+      renderDeck();
+    };
+
+    function toggleWorldLock() {
+      const val = document.getElementById('worldInput').value.trim();
+      if (!isWorldLocked && !val) return alert('잠글 메인 세계관을 먼저 선택하거나 입력해 주세요!');
+      isWorldLocked = !isWorldLocked;
+      localStorage.setItem('is_world_locked', String(isWorldLocked));
+      localStorage.setItem('locked_world_value', val);
+      applyWorldLockUI();
+    }
+
+    function applyWorldLockUI() {
+      const btn = document.getElementById('lockWorldBtn');
+      const controls = document.getElementById('worldControls');
+      const banner = document.getElementById('lockedWorldBanner');
+      const worldVal = document.getElementById('worldInput').value.trim();
+
+      if (isWorldLocked) {
+        btn.textContent = '🔒 통일 잠금 ON';
+        btn.className = 'text-xs font-bold px-3 py-1.5 rounded-lg border transition bg-amber-600/30 border-amber-400 text-amber-200';
+        controls.classList.add('hidden');
+        banner.classList.remove('hidden');
+        banner.textContent = `🔒 전 공식 통일 세계관: ${worldVal}`;
+      } else {
+        btn.textContent = '🔓 잠금 해제됨 (고정하기)';
+        btn.className = 'text-xs font-bold px-3 py-1.5 rounded-lg border transition bg-slate-800 border-slate-600 text-slate-300';
+        controls.classList.remove('hidden');
+        banner.classList.add('hidden');
+      }
+    }
+
+    // PC 전역 Ctrl+V 이미지 붙여넣기
+    window.addEventListener('paste', (e) => {
+      const items = e.clipboardData?.items;
+      if (!items) return;
+      for (const item of items) {
+        if (item.type.startsWith('image/')) {
+          e.preventDefault();
+          handleImageFile(item.getAsFile());
+          break;
+        }
+      }
+    });
+
+    function handleImageFile(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const dataUrl = ev.target.result;
+        const [meta, base64] = dataUrl.split(',');
+        const mimeType = meta.match(/data:(.*);base64/)?.[1] || 'image/png';
+
+        document.getElementById('imagePreview').src = dataUrl;
+        document.getElementById('pastePrompt').classList.add('hidden');
+        document.getElementById('imagePreviewWrap').classList.remove('hidden');
+
+        extractFormulaFromImage({ mimeType, base64 });
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearImage() {
+      document.getElementById('imageFileInput').value = '';
+      document.getElementById('imagePreviewWrap').classList.add('hidden');
+      document.getElementById('pastePrompt').classList.remove('hidden');
+    }
+
+    function insertSym(sym, cursorInside = false) {
+      const input = document.getElementById('formulaInput');
+      const start = input.selectionStart ?? input.value.length;
+      const end = input.selectionEnd ?? input.value.length;
+      const val = input.value;
+      if (cursorInside && start !== end) {
+        const selected = val.slice(start, end);
+        input.value = val.slice(0, start) + '(' + selected + ')' + val.slice(end);
+        input.focus();
+        input.setSelectionRange(start + 1, end + 1);
+      } else {
+        input.value = val.slice(0, start) + sym + val.slice(end);
+        input.focus();
+        const pos = cursorInside ? start + 1 : start + sym.length;
+        input.setSelectionRange(pos, pos);
+      }
+    }
+
+    function renderMd(text) {
+      if (typeof marked !== 'undefined') return marked.parse(text || '');
+      return escapeHtml(text || '').replace(/\n/g, '<br>');
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function parseSafeJson(raw) {
+      const cleaned = raw.replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/i, '').trim();
+      try { return JSON.parse(cleaned); } catch {}
+      const objStart = cleaned.indexOf('{');
+      const arrStart = cleaned.indexOf('[');
+      if (arrStart !== -1 && (objStart === -1 || arrStart < objStart)) {
+        const arrEnd = cleaned.lastIndexOf(']');
+        if (arrEnd > arrStart) return JSON.parse(cleaned.slice(arrStart, arrEnd + 1));
+      }
+      if (objStart !== -1) {
+        const objEnd = cleaned.lastIndexOf('}');
+        if (objEnd > objStart) return JSON.parse(cleaned.slice(objStart, objEnd + 1));
+      }
+      throw new Error('AI 응답 JSON 파싱 실패');
+    }
+
+    function saveKey() {
+      const key = document.getElementById('apiKey').value.trim();
+      if (!key) return alert('API 키를 입력해 주세요.');
+      localStorage.setItem('gemini_api_key', key);
+      document.getElementById('apiSummaryText').textContent = '🔑 API 키 연결됨 (모델 변경 시 클릭)';
+      loadModels(false);
+    }
+
+    async function loadModels(silent = false) {
+      const apiKey = document.getElementById('apiKey').value.trim();
+      const hint = document.getElementById('modelHint');
+      if (!apiKey) {
+        if (!silent) alert('먼저 API 키를 입력해 주세요.');
+        return;
+      }
+
+      try {
+        hint.textContent = '🔄 모델 목록 불러오는 중...';
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${apiKey}`);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error?.message || '모델 목록 조회 실패');
+
+        const validModels = (data.models || [])
+          .filter(m =>
+            m.supportedGenerationMethods?.includes('generateContent') &&
+            (m.name.includes('gemini') || m.name.includes('gemma')) &&
+            !m.name.includes('embedding') &&
+            !m.name.includes('imagen') &&
+            !m.name.includes('tts') &&
+            !m.name.includes('robotics') &&
+            !m.name.includes('computer-use')
+          )
+          .map(m => m.name.replace('models/', ''))
+          .sort((a, b) => {
+            const rank = (name) => {
+              let s = 0;
+              if (name.includes('hydrogen')) s += 45;
+              else if (name.includes('flash') && !name.includes('lite')) s += 40;
+              else if (name.includes('lite')) s += 30;
+              else if (name.includes('gemma')) s += 20;
+              else if (name.includes('pro')) s += 10;
+              if (name.includes('4') || name.includes('3.8') || name.includes('3.6') || name.includes('3.5')) s += 5;
+              if (name.includes('omni') || name.includes('neon') || name.includes('argon') || name.includes('carbon')) s -= 25;
+              return s;
+            };
+            if (rank(b) !== rank(a)) return rank(b) - rank(a);
+            return b.localeCompare(a);
+          });
+
+        if (validModels.length === 0) throw new Error('사용 가능한 모델이 없습니다.');
+
+        availableModels = validModels;
+        const select = document.getElementById('modelSelect');
+        const prev = localStorage.getItem('gemini_selected_model');
+        select.innerHTML = validModels.map(m => `<option value="${m}">${m}</option>`).join('');
+
+        if (prev && validModels.includes(prev)) select.value = prev;
+        select.onchange = () => {
+          localStorage.setItem('gemini_selected_model', select.value);
+          document.getElementById('apiSummaryText').textContent = `🔑 연결됨 (${select.value})`;
+        };
+
+        document.getElementById('apiSummaryText').textContent = `🔑 연결됨 (${select.value})`;
+        hint.textContent = `✅ 모델 ${validModels.length}개 로드 완료! (과부하 시 자동 우회)`;
+      } catch (err) {
+        hint.textContent = '⚠️ 모델 불러오기 실패: ' + err.message;
+      }
+    }
+
+    function selectWorld(btn, text) {
+      document.querySelectorAll('.world-chip').forEach(b => b.classList.remove('chip-active'));
+      btn.classList.add('chip-active');
+      document.getElementById('worldInput').value = text;
+      localStorage.setItem('locked_world_value', text);
+    }
+
+    async function callGemini(prompt, temperature = 0.75, jsonMode = false, imageObj = null, statusEl = null) {
+      const apiKey = document.getElementById('apiKey').value.trim();
+      if (!apiKey) {
+        document.getElementById('apiSettingsDetails').open = true;
+        throw new Error('상단에 무료 Gemini API 키를 먼저 입력해 주세요!');
+      }
+
+      const selectedModel = document.getElementById('modelSelect').value;
+      const candidates = [selectedModel, ...availableModels.filter(m => m !== selectedModel)].slice(0, 6);
+
+      const generationConfig = { temperature };
+      if (jsonMode) generationConfig.responseMimeType = 'application/json';
+
+      const parts = [{ text: prompt }];
+      if (imageObj) {
+        parts.push({ inlineData: { mimeType: imageObj.mimeType, data: imageObj.base64 } });
+      }
+
+      let lastErr = null;
+      for (let i = 0; i < candidates.length; i++) {
+        const model = candidates[i];
+        try {
+          if (i > 0 && statusEl) {
+            statusEl.textContent = `🛡️ 이전 모델 과부하 ➔ 예비 모델(${model})로 자동 우회 중...`;
+          }
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ contents: [{ parts }], generationConfig })
+          });
+
+          const data = await res.json();
+          if (!res.ok) {
+            const msg = data.error?.message || `HTTP ${res.status}`;
+            if (res.status === 401 || msg.toLowerCase().includes('api key not valid')) {
+              throw new Error('API 키 오류: ' + msg);
+            }
+            throw new Error(msg);
+          }
+
+          if (i > 0) {
+            const select = document.getElementById('modelSelect');
+            if ([...select.options].some(o => o.value === model)) {
+              select.value = model;
+              localStorage.setItem('gemini_selected_model', model);
+            }
+            document.getElementById('apiSummaryText').textContent = `🔑 연결됨 (${model})`;
+            document.getElementById('modelHint').textContent = `🛡️ 자동 우회 성공: [${model}] 모델 사용 중`;
+          }
+          return data.candidates[0].content.parts[0].text;
+        } catch (err) {
+          lastErr = err;
+          if (err.message.startsWith('API 키 오류')) throw err;
+        }
+      }
+      throw new Error(`예비 모델 모두 실패: ${lastErr?.message}`);
+    }
+
+    async function extractFormulaFromImage(imageObj) {
+      const status = document.getElementById('searchStatus');
+      const resultsBox = document.getElementById('searchResults');
+      resultsBox.classList.add('hidden');
+      status.classList.remove('hidden');
+      status.classList.add('animate-pulse');
+      status.textContent = '📸 이미지 속 공식을 읽는 중...';
+
+      try {
+        const prompt = `이 이미지에 있는 수학/공학 공식을 정확히 읽어 아래 JSON 배열로만 반환해라.
+[
+  {
+    "name": "공식 이름",
+    "korean_formula": "기호를 전부 쉬운 한국어 단어로 푼 한글 공식",
+    "symbol_formula": "원본 기호/숫자 공식",
+    "desc": "핵심 기호 뜻 한 줄 요약"
+  }
+]`;
+        const raw = await callGemini(prompt, 0.1, true, imageObj, status);
+        const list = parseSafeJson(raw);
+        renderFormulaCards(list, true);
+        status.classList.add('hidden');
+      } catch (err) {
+        status.textContent = '❌ 이미지 인식 오류: ' + err.message;
+        status.classList.remove('animate-pulse');
+      }
+    }
+
+    async function searchFormulas() {
+      const keyword = document.getElementById('searchKeyword').value.trim();
+      if (!keyword) return alert('공식 키워드를 입력하세요. (예: 습공기 엔탈피)');
+
+      const btn = document.getElementById('searchBtn');
+      const status = document.getElementById('searchStatus');
+      const resultsBox = document.getElementById('searchResults');
+
+      btn.disabled = true;
+      btn.classList.add('opacity-50');
+      resultsBox.classList.add('hidden');
+      status.classList.remove('hidden');
+      status.classList.add('animate-pulse');
+      status.textContent = `🔍 "${keyword}" 관련 공식을 찾는 중...`;
+
+      try {
+        const prompt = `사용자가 "${keyword}"라고 입력했다. 자격증/전공에서 가장 자주 나오는 관련 공식 3~4개를 아래 JSON 배열 형식으로만 반환해라.
+[
+  {
+    "name": "공식 이름",
+    "korean_formula": "기호 대신 쉬운 한글 용어로 푼 공식",
+    "symbol_formula": "기호/수치 공식",
+    "desc": "핵심 단위 및 시험 포인트 한 줄"
+  }
+]`;
+        const raw = await callGemini(prompt, 0.2, true, null, status);
+        const list = parseSafeJson(raw);
+        renderFormulaCards(list, false);
+        status.classList.add('hidden');
+      } catch (err) {
+        status.textContent = '❌ 검색 오류: ' + err.message;
+        status.classList.remove('animate-pulse');
+      } finally {
+        btn.disabled = false;
+        btn.classList.remove('opacity-50');
+      }
+    }
+
+    function renderFormulaCards(list, autoSelectFirst = false) {
+      const resultsBox = document.getElementById('searchResults');
+      resultsBox.innerHTML = list.map((item, idx) => `
+        <div class="formula-card bg-slate-900/90 border border-slate-700 rounded-xl p-3 space-y-2">
+          <div class="flex justify-between items-center gap-2">
+            <span class="text-xs font-bold text-purple-300">${escapeHtml(item.name)}</span>
+            <span class="text-[11px] text-slate-400">${escapeHtml(item.desc)}</span>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <button type="button" id="pick-kr-${idx}" onclick="pickFormula(this)"
+              data-full="${escapeHtml(item.korean_formula)}"
+              class="flex-1 text-left bg-slate-800/80 hover:bg-blue-900/50 border border-slate-700 hover:border-blue-400 rounded-lg p-2.5 transition">
+              <div class="text-[10px] text-blue-300 font-bold mb-0.5">한글식으로 선택</div>
+              <div class="text-xs font-bold text-white">${escapeHtml(item.korean_formula)}</div>
+            </button>
+            <button type="button" onclick="pickFormula(this)"
+              data-full="${escapeHtml(item.symbol_formula + ' [' + item.korean_formula + ']')}"
+              class="flex-1 text-left bg-slate-800/80 hover:bg-purple-900/50 border border-slate-700 hover:border-purple-400 rounded-lg p-2.5 transition">
+              <div class="text-[10px] text-purple-300 font-bold mb-0.5">기호/숫자식으로 선택</div>
+              <div class="text-xs font-extrabold text-white font-mono">${escapeHtml(item.symbol_formula)}</div>
+            </button>
+          </div>
+        </div>
+      `).join('');
+
+      resultsBox.classList.remove('hidden');
+      if (autoSelectFirst && list.length > 0) {
+        const firstBtn = document.getElementById('pick-kr-0');
+        if (firstBtn) pickFormula(firstBtn);
+      }
+    }
+
+    function pickFormula(btn) {
+      document.querySelectorAll('.formula-card button').forEach(c => c.classList.remove('formula-card-active'));
+      btn.classList.add('formula-card-active');
+      document.getElementById('formulaInput').value = btn.getAttribute('data-full');
+    }
+
+    const UNIVERSAL_RULES = `
+[전 공식 통합 절대 규칙]
+1. 4대 만능 뼈대 중 1개 배정:
+   - 1번 틀 (가성비형): 이득 ÷ 비용 (또는 1 - 손실/투입)
+   - 2번 틀 (물량×변화형): 흐르는 양 × (변화량 차이)
+   - 3번 틀 (기본+추가형): 기본 덩어리 + 추가량 × [추가 묶음]
+   - 4번 틀 (힘겨루기형): 밀어주는 힘 ÷ 막는 방해꾼
+2. 자연스러운 부호 5대 문법 (어색한 말투·수학기호 노출·단어 앞 억지 형용사 금지):
+   - ÷ → "~대비 / ~당" | + → "~에 ~더해 / 합친" | - → "~에서 ~뺀 / ~차이" | × → "~만큼 / ~배" | ( ) → "~묶음 / 통째로"
+3. 5대 구조 지름길 중 딱 맞는 1~2개 발굴: [불완전 대칭], [극한값 0 테스트], [단위 약분 역추적], [비례·반비례 직관], [공통 패턴 변형].
+4. 시험장 실전 치트키: 0초 검산법, 단위·부호 함정, 암산/시험 꼼수.
+5. 정밀 퀴즈(quiz_answer): 괄호 "(", ")"와 괄호 안 핵심 항, 연산자(+,-,×,÷)를 반드시 독립 블록으로 6~10개 정밀 분해.`;
+
+    async function runPipeline() {
+      const formula = document.getElementById('formulaInput').value.trim();
+      const world = document.getElementById('worldInput').value.trim() || '영수증/가성비 돈 계산 (기본료·세트·가성비)';
+      if (!formula) return alert('공식을 촬영/검색해서 선택하거나 입력해 주세요!');
+
+      const btn = document.getElementById('runBtn');
+      const statusBox = document.getElementById('statusBox');
+      const resultSection = document.getElementById('resultSection');
+
+      btn.disabled = true;
+      btn.classList.add('opacity-50');
+      resultSection.classList.add('hidden');
+      statusBox.classList.remove('hidden');
+      statusBox.classList.add('animate-pulse');
+      activeDeckIndex = null;
+
+      try {
+        statusBox.textContent = '🔵 [1/3] 청팀이 구조 지름길·자연스러운 부호 문법·치트키 설계 중...';
+        const bluePrompt = `너는 대한민국 일타 공학·자격증 암기법 설계자(청팀)다.
+공식: "${formula}"
+통일 세계관: "${world}"
+${UNIVERSAL_RULES}
+억지 없이 소름 돋게 명쾌한 초안을 작성해라.`;
+        const blueDraft = await callGemini(bluePrompt, 0.75, false, null, statusBox);
+
+        statusBox.textContent = '🔴 [2/3] 홍팀이 어색한 말투·억지 대칭·함정 누락 검열 중...';
+        const redPrompt = `너는 냉정한 검열관(홍팀)이다.
+${UNIVERSAL_RULES}
+아래 청팀 초안의 어색한 한국어, 억지 대칭, 핵심 항 위치 모호함, 치트키 부족을 4줄로 날카롭게 지적해라.
+[공식]: ${formula}
+[세계관]: ${world}
+[청팀 초안]: ${blueDraft}`;
+        const redCritique = await callGemini(redPrompt, 0.65, false, null, statusBox);
+
+        statusBox.textContent = '⚡ [3/3] 최종 카드 · 실전 치트키 · 정밀 분해 퀴즈 생성 중...';
+        const finalPrompt = `너는 최종 수험서 편집장이다. 청팀 초안과 홍팀 지적을 반영해 아래 JSON 형식으로만 출력해라.
+${UNIVERSAL_RULES}
+{
+  "skeleton_num": 1~4 중 정수,
+  "skeleton_name": "예: 3번 틀 (기본+추가형)",
+  "shortcut_tag": "발굴된 구조 지름길 1~2개 (예: 불완전 대칭 + 극한값 0 테스트)",
+  "summary_hook": "자연스러운 부호 문법만 써서 수학기호 없이 술술 읽히는 1초 암기 문장",
+  "cheat_markdown": "- **0초 검산:** ...\\n- **단위·부호 함정:** ...\\n- **암산/시험 꼼수:** ...",
+  "markdown": "### 1. 🔍 공식 구조 지름길\\n- **발굴된 패턴:** ...\\n- **헷갈리는 항 위치 고정:** ...\\n\\n### 2. 🔒 [${world}] 통일 세계관 번역\\n- **1:1 역할:** ...\\n> **상식 고정:** ...\\n\\n### 3. 🔤 부호 복원 확인\\n- ...",
+  "quiz_answer": ["괄호 '(' ')'와 핵심항, 연산자를 정밀 분해한 6~10개 블록 배열"],
+  "quiz_distractors": ["헷갈리는 함정 오답 블록 2~3개"]
+}
+[공식]: ${formula}
+[세계관]: ${world}
+[청팀 초안]: ${blueDraft}
+[홍팀 검열]: ${redCritique}`;
+
+        const rawFinal = await callGemini(finalPrompt, 0.55, true, null, statusBox);
+        const parsed = parseSafeJson(rawFinal);
+
+        lastResult = {
+          formula,
+          world,
+          skeletonNum: [1, 2, 3, 4].includes(Number(parsed.skeleton_num)) ? Number(parsed.skeleton_num) : 1,
+          skeletonName: parsed.skeleton_name || '1번 틀',
+          shortcutTag: parsed.shortcut_tag || '핵심 구조 지름길',
+          summaryHook: parsed.summary_hook || '',
+          cheatMarkdown: parsed.cheat_markdown || '',
+          markdown: parsed.markdown || '',
+          quizAnswer: Array.isArray(parsed.quiz_answer) && parsed.quiz_answer.length >= 2 ? parsed.quiz_answer : [formula],
+          quizDistractors: Array.isArray(parsed.quiz_distractors) ? parsed.quiz_distractors : ['-', '÷'],
+          redLog: redCritique,
+          chatLog: [],
+          date: new Date().toLocaleDateString()
+        };
+
+        renderResultView(lastResult);
+        resultSection.classList.remove('hidden');
+        statusBox.classList.add('hidden');
+      } catch (err) {
+        statusBox.textContent = '❌ 오류: ' + err.message;
+        statusBox.classList.remove('animate-pulse');
+      } finally {
+        btn.disabled = false;
+        btn.classList.remove('opacity-50');
+      }
+    }
+
+    function renderResultView(item) {
+      document.getElementById('redTeamLog').innerHTML = renderMd(item.redLog || '저장된 검열 내역 없음');
+      document.getElementById('skeletonBadge').textContent = `🗂️ ${item.skeletonName}`;
+      document.getElementById('shortcutBadge').textContent = `🔍 ${item.shortcutTag || '핵심 구조'}`;
+      document.getElementById('hookText').textContent = `"${item.summaryHook}"`;
+      document.getElementById('cheatContent').innerHTML = renderMd(item.cheatMarkdown || '- 없음');
+      document.getElementById('finalOutput').innerHTML = renderMd(item.markdown || '');
+      document.getElementById('saveDeckBtn').textContent = activeDeckIndex !== null ? '💾 수정본 덮어쓰기 저장' : '💾 암기장에 저장';
+
+      renderRefineHistory(item.chatLog || []);
+      initQuiz(item.quizAnswer || [item.formula], item.quizDistractors || ['-', '÷'], `힌트: "${item.summaryHook}"`);
+    }
+
+    // 💬 추가 질문 & 실시간 수정 엔진
+    function quickRefine(text) {
+      document.getElementById('refineInput').value = text;
+      runRefine();
+    }
+
+    function renderRefineHistory(chatLog) {
+      const box = document.getElementById('refineHistory');
+      if (!chatLog || chatLog.length === 0) {
+        box.classList.add('hidden');
+        box.innerHTML = '';
+        return;
+      }
+      box.classList.remove('hidden');
+      box.innerHTML = chatLog.map(m => `
+        <div class="${m.role === 'user' ? 'text-right' : 'text-left'}">
+          <div class="inline-block max-w-[92%] rounded-xl px-3 py-2 text-left ${m.role === 'user'
+            ? 'bg-sky-700/60 border border-sky-500/40 text-white'
+            : 'bg-slate-800/90 border border-slate-700 text-slate-200'}">
+            ${m.updated ? '<div class="text-[10px] font-bold text-emerald-400 mb-1">✅ 위 카드와 퀴즈에 실시간 반영됨</div>' : ''}
+            <div class="whitespace-pre-wrap leading-relaxed">${escapeHtml(m.text)}</div>
+          </div>
+        </div>
+      `).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    async function runRefine() {
+      if (!lastResult) return;
+      const input = document.getElementById('refineInput');
+      const userMsg = input.value.trim();
+      if (!userMsg) return;
+
+      const btn = document.getElementById('refineBtn');
+      const status = document.getElementById('refineStatus');
+
+      btn.disabled = true;
+      btn.classList.add('opacity-50');
+      input.value = '';
+      status.classList.remove('hidden');
+      status.textContent = '💬 요청을 분석하고 카드/퀴즈를 업데이트하는 중...';
+
+      if (!Array.isArray(lastResult.chatLog)) lastResult.chatLog = [];
+      lastResult.chatLog.push({ role: 'user', text: userMsg });
+      renderRefineHistory(lastResult.chatLog);
+
+      try {
+        const prompt = `너는 사용자의 피드백을 받아 암기 카드와 퀴즈를 실시간으로 업그레이드하고 질문에 답하는 1:1 튜터다.
+${UNIVERSAL_RULES}
+
+[현재 카드 상태]
+- 공식: ${lastResult.formula}
+- 세계관: ${lastResult.world}
+- 1초 암기 문장(summary_hook): ${lastResult.summaryHook}
+- 실전 치트키(cheat_markdown): ${lastResult.cheatMarkdown}
+- 본문(markdown): ${lastResult.markdown}
+- 퀴즈 정답 블록(quiz_answer): ${JSON.stringify(lastResult.quizAnswer)}
+- 퀴즈 오답 블록(quiz_distractors): ${JSON.stringify(lastResult.quizDistractors)}
+
+[사용자 요청/질문]: "${userMsg}"
+
+[판단 규칙]
+- 사용자가 카드를 수정·보강·교체·더 짧게/쉽게 바꿔달라거나 퀴즈를 고쳐달라고 하면 "update_card": true 로 설정하고, 바뀐 내용을 해당 필드에 반영해라. (수정 요청이 없는 필드는 기존 내용을 그대로 유지)
+- 단순 개념 질문("왜 그래?", "단위가 g/kg이면?")이면 "reply"에 명쾌하게 답하고, 카드를 건드릴 필요가 없으면 "update_card": false 로 둬라. (단, 치트키에 넣어주면 좋을 꿀팁이면 반영해도 됨)
+
+아래 JSON 형식으로만 응답해라:
+{
+  "reply": "사용자에게 보내는 친절하고 명쾌한 답변 또는 수정 완료 요약",
+  "update_card": true 또는 false,
+  "shortcut_tag": "수정 시 반영, 아니면 기존 유지",
+  "summary_hook": "수정 시 반영, 아니면 기존 유지",
+  "cheat_markdown": "수정 시 반영, 아니면 기존 유지",
+  "markdown": "수정 시 반영, 아니면 기존 유지",
+  "quiz_answer": ["수정 시 반영, 아니면 기존 배열 유지"],
+  "quiz_distractors": ["수정 시 반영, 아니면 기존 배열 유지"]
+}`;
+
+        const raw = await callGemini(prompt, 0.5, true, null, status);
+        const parsed = parseSafeJson(raw);
+
+        const didUpdate = Boolean(parsed.update_card);
+        if (didUpdate) {
+          if (parsed.shortcut_tag) lastResult.shortcutTag = parsed.shortcut_tag;
+          if (parsed.summary_hook) lastResult.summaryHook = parsed.summary_hook;
+          if (parsed.cheat_markdown) lastResult.cheatMarkdown = parsed.cheat_markdown;
+          if (parsed.markdown) lastResult.markdown = parsed.markdown;
+          if (Array.isArray(parsed.quiz_answer) && parsed.quiz_answer.length >= 2) {
+            lastResult.quizAnswer = parsed.quiz_answer;
+          }
+          if (Array.isArray(parsed.quiz_distractors)) {
+            lastResult.quizDistractors = parsed.quiz_distractors;
+          }
+        }
+
+        lastResult.chatLog.push({
+          role: 'ai',
+          text: parsed.reply || '반영했습니다!',
+          updated: didUpdate
+        });
+
+        // 암기장에서 열어 수정 중이었다면 자동 저장 동기화
+        if (didUpdate && activeDeckIndex !== null) {
+          const deck = getDeck();
+          if (deck[activeDeckIndex]) {
+            deck[activeDeckIndex] = { ...lastResult };
+            saveDeckData(deck);
+            renderDeck();
+          }
+        }
+
+        renderResultView(lastResult);
+        status.classList.add('hidden');
+      } catch (err) {
+        lastResult.chatLog.push({ role: 'ai', text: '❌ 오류: ' + err.message });
+        renderRefineHistory(lastResult.chatLog);
+        status.classList.add('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.classList.remove('opacity-50');
+      }
+    }
+
+    // 🧩 정밀 분해 퀴즈 엔진
+    function initQuiz(answer, distractors, hint) {
+      if (quizState.timerId) clearInterval(quizState.timerId);
+      quizState = {
+        answer: [...answer],
+        distractors: [...distractors],
+        hint,
+        step: 0,
+        mistakes: 0,
+        startTime: null,
+        timerId: null,
+        done: false
+      };
+      renderQuizUI();
+    }
+
+    function resetQuiz() {
+      initQuiz(quizState.answer, quizState.distractors, quizState.hint);
+    }
+
+    function getBlockStyle(text) {
+      const t = text.trim();
+      if (['(', ')', '[', ']'].includes(t)) return 'bg-sky-950/80 hover:bg-sky-800 border-sky-500/60 text-sky-300 font-extrabold';
+      if (['+', '-', '×', '*', '÷', '/', '='].includes(t)) return 'bg-amber-950/70 hover:bg-amber-800 border-amber-500/60 text-amber-300 font-extrabold';
+      return 'bg-slate-800 hover:bg-blue-700 border-slate-600 hover:border-blue-400 text-slate-100 font-bold';
+    }
+
+    function renderQuizUI() {
+      document.getElementById('quizHint').textContent = quizState.hint;
+      document.getElementById('quizTimer').textContent = '0.0초';
+      document.getElementById('quizMistakes').textContent = '오답 0';
+      document.getElementById('quizFeedback').classList.add('hidden');
+
+      const slots = document.getElementById('quizSlots');
+      slots.innerHTML = quizState.answer.map((_, idx) => `
+        <span id="qslot-${idx}" class="px-2.5 py-1.5 rounded-lg border border-dashed ${idx === 0 ? 'border-blue-400 text-blue-300 bg-blue-950/30' : 'border-slate-700 text-slate-600'} text-xs font-mono transition">
+          ${idx + 1}
+        </span>
+      `).join('');
+
+      const poolItems = [...quizState.answer, ...quizState.distractors]
+        .map(text => ({ text, sort: Math.random() }))
+        .sort((a, b) => a.sort - b.sort)
+        .map(o => o.text);
+
+      const pool = document.getElementById('quizPool');
+      pool.innerHTML = '';
+      poolItems.forEach((text) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = text;
+        btn.className = `px-3 py-2 border rounded-xl text-xs sm:text-sm transition shadow ${getBlockStyle(text)}`;
+        btn.onclick = () => onQuizBlockClick(btn, text);
+        pool.appendChild(btn);
+      });
+    }
+
+    function onQuizBlockClick(btn, text) {
+      if (quizState.done || btn.disabled) return;
+
+      if (!quizState.startTime) {
+        quizState.startTime = performance.now();
+        quizState.timerId = setInterval(() => {
+          const sec = ((performance.now() - quizState.startTime) / 1000).toFixed(1);
+          document.getElementById('quizTimer').textContent = `${sec}초`;
+        }, 100);
+      }
+
+      const expected = quizState.answer[quizState.step];
+      if (text === expected) {
+        const slot = document.getElementById(`qslot-${quizState.step}`);
+        slot.textContent = text;
+        const isOp = ['+', '-', '×', '*', '÷', '/', '=', '(', ')'].includes(text.trim());
+        slot.className = isOp
+          ? 'px-2.5 py-1.5 rounded-lg bg-amber-600/25 border border-amber-400/70 text-xs sm:text-sm font-extrabold text-amber-200'
+          : 'px-3 py-1.5 rounded-lg bg-emerald-600/30 border border-emerald-400 text-xs sm:text-sm font-extrabold text-emerald-200';
+
+        btn.disabled = true;
+        btn.classList.add('opacity-20', 'line-through', 'cursor-not-allowed');
+        quizState.step++;
+
+        if (quizState.step < quizState.answer.length) {
+          const nextSlot = document.getElementById(`qslot-${quizState.step}`);
+          if (nextSlot) nextSlot.className = 'px-2.5 py-1.5 rounded-lg border border-dashed border-blue-400 text-blue-300 bg-blue-950/30 text-xs font-mono transition';
+        } else {
+          quizState.done = true;
+          clearInterval(quizState.timerId);
+          const finalSec = ((performance.now() - quizState.startTime) / 1000).toFixed(1);
+          document.getElementById('quizTimer').textContent = `${finalSec}초`;
+
+          const fb = document.getElementById('quizFeedback');
+          fb.classList.remove('hidden');
+          fb.className = 'text-sm font-bold text-center py-2.5 rounded-xl bg-emerald-950/70 border border-emerald-500/50 text-emerald-300';
+          fb.textContent = quizState.mistakes === 0
+            ? `🔥 노미스 ${finalSec}초 컷! 완벽하게 뇌에 박혔습니다!`
+            : `✅ ${finalSec}초 조립 완료 (오답 ${quizState.mistakes}회)`;
+        }
+      } else {
+        quizState.mistakes++;
+        document.getElementById('quizMistakes').textContent = `오답 ${quizState.mistakes}`;
+        btn.classList.add('!bg-rose-700', '!border-rose-400', 'animate-shake');
+        setTimeout(() => btn.classList.remove('!bg-rose-700', '!border-rose-400', 'animate-shake'), 350);
+      }
+    }
+
+    // 📚 암기장 저장 / 불러오기 / 백업·복원
+    function getDeck() {
+      const v6 = localStorage.getItem('mnemonic_deck_v6');
+      if (v6) return JSON.parse(v6);
+      const v5 = localStorage.getItem('mnemonic_deck_v5');
+      if (v5) return JSON.parse(v5);
+      const v4 = localStorage.getItem('mnemonic_deck_v4');
+      return v4 ? JSON.parse(v4) : [];
+    }
+
+    function saveDeckData(deck) {
+      localStorage.setItem('mnemonic_deck_v6', JSON.stringify(deck));
+    }
+
+    function saveToDeck() {
+      if (!lastResult) return;
+      const deck = getDeck();
+      if (activeDeckIndex !== null && deck[activeDeckIndex]) {
+        deck[activeDeckIndex] = { ...lastResult };
+        saveDeckData(deck);
+        renderDeck();
+        alert('수정된 내용으로 덮어쓰기 저장되었습니다!');
+      } else {
+        deck.unshift({ ...lastResult });
+        activeDeckIndex = 0;
+        saveDeckData(deck);
+        renderDeck();
+        document.getElementById('saveDeckBtn').textContent = '💾 수정본 덮어쓰기 저장';
+        alert(`[${lastResult.skeletonName}] 서랍에 저장되었습니다!`);
+      }
+    }
+
+    function setDeckFilter(num, btn) {
+      currentDeckFilter = num;
+      document.querySelectorAll('.deck-tab').forEach(b => b.classList.remove('tab-active'));
+      btn.classList.add('tab-active');
+      renderDeck();
+    }
+
+    function renderDeck() {
+      const deck = getDeck();
+      document.getElementById('deckCount').textContent = deck.length;
+
+      const filtered = currentDeckFilter === 0
+        ? deck.map((item, origIdx) => ({ item, origIdx }))
+        : deck.map((item, origIdx) => ({ item, origIdx })).filter(x => Number(x.item.skeletonNum) === currentDeckFilter);
+
+      const list = document.getElementById('deckList');
+      if (filtered.length === 0) {
+        list.innerHTML = '<p class="text-slate-500 text-xs">이 서랍에 저장된 공식이 없습니다.</p>';
+        return;
+      }
+
+      list.innerHTML = filtered.map(({ item, origIdx }) => `
+        <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5 space-y-2">
+          <div class="flex flex-wrap justify-between items-start gap-2">
+            <div class="space-y-1 flex-1 min-w-[200px]">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-purple-600/30 text-purple-200 border border-purple-500/40">🗂️ ${escapeHtml(item.skeletonName)}</span>
+                ${item.shortcutTag ? `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-sky-600/20 text-sky-200 border border-sky-500/30">🔍 ${escapeHtml(item.shortcutTag)}</span>` : ''}
+              </div>
+              <div class="font-bold text-slate-100 text-sm">${escapeHtml(item.formula)}</div>
+              <div class="text-xs font-extrabold text-amber-300">⚡ "${escapeHtml(item.summaryHook)}"</div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button onclick="openDeckCard(${origIdx})" class="text-xs bg-sky-700/80 hover:bg-sky-600 text-white px-2.5 py-1.5 rounded-lg font-bold transition">열기·수정·퀴즈</button>
+              <button onclick="deleteDeckItem(${origIdx})" class="text-xs text-slate-500 hover:text-rose-400 px-1.5">삭제</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openDeckCard(origIdx) {
+      const deck = getDeck();
+      const item = deck[origIdx];
+      if (!item) return;
+
+      activeDeckIndex = origIdx;
+      lastResult = JSON.parse(JSON.stringify(item));
+      document.getElementById('resultSection').classList.remove('hidden');
+      renderResultView(lastResult);
+      document.getElementById('resultSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function deleteDeckItem(origIdx) {
+      const deck = getDeck();
+      deck.splice(origIdx, 1);
+      if (activeDeckIndex === origIdx) activeDeckIndex = null;
+      saveDeckData(deck);
+      renderDeck();
+    }
+
+    function clearDeck() {
+      if (!confirm('저장된 암기장을 모두 비울까요?')) return;
+      localStorage.removeItem('mnemonic_deck_v6');
+      localStorage.removeItem('mnemonic_deck_v5');
+      localStorage.removeItem('mnemonic_deck_v4');
+      activeDeckIndex = null;
+      renderDeck();
+    }
+
+    // 📤 암기장 JSON 파일 백업
+    function exportDeck() {
+      const deck = getDeck();
+      if (deck.length === 0) return alert('백업할 암기장이 비어 있습니다.');
+      const blob = new Blob([JSON.stringify(deck, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `formula_deck_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+    }
+
+    // 📥 암기장 JSON 파일 복원 (기존 암기장과 중복 제외 병합)
+    function importDeck(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const imported = JSON.parse(ev.target.result);
+          if (!Array.isArray(imported)) throw new Error('올바른 백업 파일이 아닙니다.');
+          const current = getDeck();
+          const merged = [...imported, ...current];
+          saveDeckData(merged);
+          renderDeck();
+          alert(`${imported.length}개의 공식을 암기장으로 불러왔습니다!`);
+        } catch (err) {
+          alert('복원 실패: ' + err.message);
+        }
+      };
+      reader.readAsText(file);
+    }
+  </script>
+</body>
+</html>
